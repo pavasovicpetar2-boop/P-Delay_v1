@@ -1,0 +1,25 @@
+name: Build VST3 (macOS)
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: >
+          cmake -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Zip plugin
+        run: |
+          cd build/PDelay_artefacts/Release/VST3
+          ditto -c -k --keepParent "P-Delay.vst3" "$GITHUB_WORKSPACE/P-Delay-vst3-mac.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: P-Delay-mac
+          path: P-Delay-vst3-mac.zip
